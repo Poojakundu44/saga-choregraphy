@@ -1,0 +1,35 @@
+spring:
+  application:
+    name: saga-service
+
+  kafka:
+    bootstrap-servers: localhost:9092
+    consumer:
+      group-id: saga-orchestrator
+      auto-offset-reset: earliest
+      enable-auto-commit: false
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+      # ✅ Idempotent Producer (no duplicates)
+      enable-idempotence: true
+      # retries + acks for strong guarantees
+      acks: all
+      retries: 5
+      max-in-flight-requests-per-connection: 1
+    listener:
+      ack-mode: manual # so we commit offsets manually after processing
+
+  datasource:
+    url: jdbc:postgresql://localhost:5432/saga_db
+    username: saga_user
+    password: saga_pass
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
